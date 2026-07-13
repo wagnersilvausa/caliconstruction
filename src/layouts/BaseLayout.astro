@@ -1,0 +1,119 @@
+---
+import '@fontsource-variable/manrope/wght.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { services } from '../data/services';
+import { siteConfig } from '../data/site';
+
+interface Props {
+	title: string;
+	description: string;
+	canonicalPath?: string;
+	noindex?: boolean;
+	schema?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+	title,
+	description,
+	canonicalPath = Astro.url.pathname,
+	noindex = false,
+	schema = [],
+} = Astro.props;
+
+const baseUrl = Astro.site || new URL(siteConfig.url);
+const canonical = new URL(canonicalPath, baseUrl);
+const organizationId = new URL('/#organization', baseUrl).toString();
+const websiteId = new URL('/#website', baseUrl).toString();
+const socialImage = new URL('/images/optimized/hero-deck-remodel-1200.jpeg', baseUrl).toString();
+const serviceAreaSchemas = siteConfig.contact.serviceAreas.map((area) => ({
+	'@type': 'Place',
+	name: area,
+}));
+const baseSchemas: Record<string, unknown>[] = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		'@id': websiteId,
+		url: new URL('/', baseUrl).toString(),
+		name: siteConfig.name,
+		inLanguage: 'en-US',
+		publisher: { '@id': organizationId },
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': ['LocalBusiness', 'GeneralContractor'],
+		'@id': organizationId,
+		name: siteConfig.name,
+		url: new URL('/', baseUrl).toString(),
+		description: siteConfig.description,
+		logo: new URL('/favicon.svg', baseUrl).toString(),
+		image: socialImage,
+		email: siteConfig.contact.email,
+		telephone: siteConfig.contact.phones[0].number,
+		areaServed: serviceAreaSchemas,
+		contactPoint: siteConfig.contact.phones.map((contact) => ({
+			'@type': 'ContactPoint',
+			telephone: contact.number,
+			email: siteConfig.contact.email,
+			contactType: 'customer service',
+			areaServed: serviceAreaSchemas,
+			availableLanguage: 'en-US',
+		})),
+		hasOfferCatalog: {
+			'@type': 'OfferCatalog',
+			name: 'Construction and remodeling services',
+			itemListElement: services.map((service) => ({
+				'@type': 'Offer',
+				itemOffered: {
+					'@type': 'Service',
+					name: service.name,
+					serviceType: service.name,
+					description: service.cardDescription,
+					url: new URL(`/services/${service.slug}/`, baseUrl).toString(),
+					areaServed: serviceAreaSchemas,
+				},
+			})),
+		},
+	},
+];
+const pageSchemas = Array.isArray(schema) ? schema : [schema];
+const schemas = [...baseSchemas, ...pageSchemas].filter((item) => Object.keys(item).length > 0);
+const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="en-US">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="theme-color" content="#0f2235" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		{noindex && <meta name="robots" content="noindex, follow" />}
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:site_name" content={siteConfig.name} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={socialImage} />
+		<meta property="og:image:alt" content="Finished backyard deck by Cali Construction & Remodeling" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={socialImage} />
+		<meta name="twitter:image:alt" content="Finished backyard deck by Cali Construction & Remodeling" />
+		{schemas.map((item) => <script is:inline type="application/ld+json" set:html={serialize(item)} />)}
+	</head>
+	<body>
+		<a class="skip-link" href="#content">Skip to content</a>
+		<Header pathname={Astro.url.pathname} />
+		<main id="content"><slot /></main>
+		<Footer />
+	</body>
+</html>

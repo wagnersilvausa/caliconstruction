@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactSection from '../components/ContactSection.astro';
+import Icon from '../components/Icon.astro';
+import ProcessSection from '../components/ProcessSection.astro';
+import ResponsivePicture from '../components/ResponsivePicture.astro';
+
+const title = 'About Cali Construction & Remodeling | Veteran-Led Remodeling Team';
+const description =
+	'Meet the Cali Construction & Remodeling team, a hands-on remodeling crew shaped by veteran discipline, construction experience, and care for each home.';
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'AboutPage',
+	name: 'About Cali Construction & Remodeling',
+	description,
+	url: new URL('/about/', Astro.site).toString(),
+	inLanguage: 'en-US',
+};
+
+const commitments = [
+	{ icon: 'shield-check' as const, title: 'Veteran discipline', description: 'Alexandre Borges brings U.S. Army veteran standards to planning, follow-through, and jobsite respect.' },
+	{ icon: 'helmet' as const, title: 'Hands-on leadership', description: 'The people you speak with stay close to the work, decisions, and finishing details.' },
+	{ icon: 'message' as const, title: 'Clear communication', description: 'Questions, changes, and next steps are discussed before they become surprises.' },
+	{ icon: 'home-check' as const, title: 'Respect for your home', description: 'Protection, organization, and cleanup are treated as part of the work, not extras.' },
+];
+---
+
+<BaseLayout {title} {description} canonicalPath="/about/" {schema}>
+	<Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
+	<section class="page-hero page-hero--split about-page-hero">
+		<div class="container-wide page-hero__grid">
+			<div class="page-hero__content">
+				<span class="eyebrow">About us</span>
+				<h1>A small crew with real construction discipline</h1>
+				<p>Cali Construction & Remodeling is led by hands-on professionals who bring field experience, veteran standards, and direct communication to every remodel.</p>
+				<a class="button button--primary" href="/contact/#estimate">Discuss Your Project</a>
+			</div>
+			<div class="about-page-hero__photo">
+				<ResponsivePicture
+					basePath="/images/optimized/hero-cali-real-team"
+					alt="Three Cali Construction and Remodeling professionals standing together as the company team"
+					widths={[640, 820, 1122]}
+					fallbackWidth={820}
+					width={1122}
+					height={783}
+					sizes="(max-width: 980px) 92vw, 48vw"
+					loading="eager"
+					fetchpriority="high"
+				/>
+			</div>
+		</div>
+	</section>
+
+	<section class="story-section section" aria-labelledby="story-title">
+		<div class="container-wide story-section__grid">
+			<div>
+				<h2 id="story-title">Built around people you can actually talk to</h2>
+				<span class="title-rule" aria-hidden="true"></span>
+			</div>
+			<div class="story-section__copy">
+				<p>Cali Construction & Remodeling is not a faceless crew moving from job to job. It is a small team that stays close to the homeowner, the schedule, the site conditions, and the details that make a remodel feel finished.</p>
+				<p>Tiago Silva helps lead the day-to-day project conversation with practical planning and attention to craftsmanship. Alexandre Borges brings a background as a U.S. Army veteran and construction engineering professional, adding the kind of discipline, accountability, and respect that homeowners value.</p>
+				<p>Gabriel Fagundes rounds out the team with hands-on jobsite support and careful attention to the details that keep each phase moving. Together, the crew focuses on clear scope, clean work areas, steady communication, and the kind of follow-through that turns a stressful project into a more organized experience.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="commitments-section section section--soft" aria-labelledby="commitments-title">
+		<div class="container-wide">
+			<div class="section-heading section-heading--left">
+				<h2 id="commitments-title">What this means on your project</h2>
+				<span class="title-rule" aria-hidden="true"></span>
+			</div>
+			<div class="commitments-grid">
+				{commitments.map((item) => (
+					<article>
+						<Icon name={item.icon} size="2.8rem" strokeWidth={1.6} />
+						<h3>{item.title}</h3>
+						<p>{item.description}</p>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<ProcessSection compact />
+	<ContactSection />
+</BaseLayout>

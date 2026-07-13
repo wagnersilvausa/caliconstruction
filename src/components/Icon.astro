@@ -1,0 +1,114 @@
+---
+import building from '@tabler/icons/outline/building-community.svg?raw';
+import kitchen from '@tabler/icons/outline/tools-kitchen-2.svg?raw';
+import bath from '@tabler/icons/outline/bath.svg?raw';
+import buildingPlus from '@tabler/icons/outline/building-plus.svg?raw';
+import floor from '@tabler/icons/outline/layout-grid.svg?raw';
+import paint from '@tabler/icons/outline/paint.svg?raw';
+import fence from '@tabler/icons/outline/fence.svg?raw';
+import tool from '@tabler/icons/outline/tool.svg?raw';
+import shieldCheck from '@tabler/icons/outline/shield-check.svg?raw';
+import users from '@tabler/icons/outline/users.svg?raw';
+import mapPin from '@tabler/icons/outline/map-pin.svg?raw';
+import playerPlay from '@tabler/icons/outline/player-play.svg?raw';
+import message from '@tabler/icons/outline/message-circle.svg?raw';
+import clock from '@tabler/icons/outline/clock.svg?raw';
+import homeCheck from '@tabler/icons/outline/home-check.svg?raw';
+import clipboardCheck from '@tabler/icons/outline/clipboard-check.svg?raw';
+import ruler from '@tabler/icons/outline/ruler-measure.svg?raw';
+import helmet from '@tabler/icons/outline/helmet.svg?raw';
+import check from '@tabler/icons/outline/check.svg?raw';
+import menu from '@tabler/icons/outline/menu-2.svg?raw';
+import close from '@tabler/icons/outline/x.svg?raw';
+import chevronDown from '@tabler/icons/outline/chevron-down.svg?raw';
+import arrowRight from '@tabler/icons/outline/arrow-right.svg?raw';
+import photo from '@tabler/icons/outline/photo.svg?raw';
+import mail from '@tabler/icons/outline/mail.svg?raw';
+import phone from '@tabler/icons/outline/phone.svg?raw';
+import quote from '@tabler/icons/outline/quote.svg?raw';
+import star from '@tabler/icons/filled/star.svg?raw';
+import hammer from '@tabler/icons/outline/hammer.svg?raw';
+import filePencil from '@tabler/icons/outline/file-pencil.svg?raw';
+import bulb from '@tabler/icons/outline/bulb.svg?raw';
+import droplet from '@tabler/icons/outline/droplet.svg?raw';
+import bolt from '@tabler/icons/outline/bolt.svg?raw';
+import sun from '@tabler/icons/outline/sun.svg?raw';
+import stack from '@tabler/icons/outline/stack.svg?raw';
+import brush from '@tabler/icons/outline/brush.svg?raw';
+import tree from '@tabler/icons/outline/tree.svg?raw';
+import calendarCheck from '@tabler/icons/outline/calendar-check.svg?raw';
+import walk from '@tabler/icons/outline/walk.svg?raw';
+import send from '@tabler/icons/outline/send.svg?raw';
+import info from '@tabler/icons/outline/info-circle.svg?raw';
+import circleCheck from '@tabler/icons/outline/circle-check.svg?raw';
+import settings from '@tabler/icons/outline/settings.svg?raw';
+import homePlus from '@tabler/icons/outline/home-plus.svg?raw';
+import type { IconName } from '../data/site';
+
+interface Props {
+	name: IconName;
+	size?: string;
+	strokeWidth?: number;
+	label?: string;
+	class?: string;
+}
+
+const icons: Record<IconName, string> = {
+	building,
+	kitchen,
+	bath,
+	'building-plus': buildingPlus,
+	floor,
+	paint,
+	fence,
+	tool,
+	'shield-check': shieldCheck,
+	users,
+	'map-pin': mapPin,
+	'player-play': playerPlay,
+	message,
+	clock,
+	'home-check': homeCheck,
+	'clipboard-check': clipboardCheck,
+	ruler,
+	helmet,
+	check,
+	menu,
+	close,
+	'chevron-down': chevronDown,
+	'arrow-right': arrowRight,
+	photo,
+	mail,
+	phone,
+	quote,
+	star,
+	hammer,
+	'file-pencil': filePencil,
+	bulb,
+	droplet,
+	bolt,
+	sun,
+	stack,
+	brush,
+	tree,
+	'calendar-check': calendarCheck,
+	walk,
+	send,
+	info,
+	'circle-check': circleCheck,
+	settings,
+	'home-plus': homePlus,
+};
+
+const { name, size = '1.5rem', strokeWidth = 2, label, class: className = '' } = Astro.props;
+const markup = icons[name].replace('stroke-width="2"', `stroke-width="${strokeWidth}"`);
+---
+
+<span
+	class:list={['icon', className]}
+	style={`--icon-size:${size}`}
+	role={label ? 'img' : undefined}
+	aria-label={label}
+	aria-hidden={label ? undefined : 'true'}
+	set:html={markup}
+/>

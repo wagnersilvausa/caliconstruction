@@ -1,0 +1,139 @@
+---
+import Icon from './Icon.astro';
+import { primaryNavigation } from '../data/site';
+import { services } from '../data/services';
+
+interface Props {
+	pathname: string;
+}
+
+const { pathname } = Astro.props;
+const isHome = pathname === '/';
+const isActive = (href: string) =>
+	href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href);
+---
+
+<header class:list={['site-header', { 'site-header--home': isHome }]} data-site-header data-home-header={isHome ? 'true' : undefined}>
+	<div class="site-header__inner container-wide">
+		<a class="site-header__logo" href="/" aria-label="Cali Construction & Remodeling home page">
+			<img
+				class="site-header__brand-image"
+				src="/images/brand/cali-logo-header-410.webp"
+				srcset="/images/brand/cali-logo-header-410.webp 410w, /images/brand/cali-logo-header-820.webp 820w"
+				sizes="(max-width: 760px) 180px, 210px"
+				width="820"
+				height="220"
+				alt="Cali Construction & Remodeling"
+				loading="eager"
+				decoding="async"
+			/>
+		</a>
+
+		<nav class="desktop-nav" aria-label="Primary navigation">
+			<a class:list={['nav-link', { active: isActive('/') }]} href="/" aria-current={isActive('/') ? 'page' : undefined}>Home</a>
+			<details class:list={['nav-services', { active: isActive('/services/') }]}> 
+				<summary class="nav-link">
+					Services
+					<Icon name="chevron-down" size="1rem" />
+				</summary>
+				<div class="nav-services__panel">
+					<a href="/services/"><strong>All Services</strong><span>Explore everything we do</span></a>
+					{services.map((service) => (
+						<a href={`/services/${service.slug}/`}>
+							<Icon name={service.icon} size="1.25rem" />
+							<span>{service.name}</span>
+						</a>
+					))}
+				</div>
+			</details>
+			{primaryNavigation.slice(2).map((item) => (
+				<a
+					class:list={['nav-link', { active: isActive(item.href) }]}
+					href={item.href}
+					aria-current={isActive(item.href) ? 'page' : undefined}
+				>
+					{item.label}
+				</a>
+			))}
+		</nav>
+
+		<a class="button button--primary site-header__cta" href="/contact/#estimate">Get a Free Estimate</a>
+
+		<button
+			class="menu-toggle"
+			type="button"
+			aria-expanded="false"
+			aria-controls="mobile-navigation"
+			aria-label="Open menu"
+			data-menu-toggle
+		>
+			<span class="menu-toggle__open"><Icon name="menu" size="1.65rem" /></span>
+			<span class="menu-toggle__close"><Icon name="close" size="1.65rem" /></span>
+		</button>
+	</div>
+
+	<nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation" hidden data-mobile-nav>
+		<div class="container-wide mobile-nav__inner">
+			{primaryNavigation.map((item) => (
+				<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+			))}
+			<div class="mobile-nav__services">
+				<strong>Services</strong>
+				{services.map((service) => <a href={`/services/${service.slug}/`}>{service.name}</a>)}
+			</div>
+			<a class="button button--primary" href="/contact/#estimate">Get a Free Estimate</a>
+		</div>
+	</nav>
+</header>
+
+<script>
+	const header = document.querySelector('[data-site-header]');
+	const toggle = header?.querySelector('[data-menu-toggle]');
+	const mobileNav = header?.querySelector('[data-mobile-nav]');
+	const servicesMenu = header?.querySelector('.nav-services');
+
+	const setMenu = (open: boolean) => {
+		if (!(toggle instanceof HTMLButtonElement) || !(mobileNav instanceof HTMLElement)) return;
+		toggle.setAttribute('aria-expanded', String(open));
+		toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+		mobileNav.hidden = !open;
+	};
+
+	if (toggle instanceof HTMLButtonElement && mobileNav instanceof HTMLElement) {
+		toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+		mobileNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+				setMenu(false);
+				toggle.focus();
+			}
+		});
+	}
+
+	if (servicesMenu instanceof HTMLDetailsElement) {
+		document.addEventListener('click', (event) => {
+			if (!servicesMenu.open || !(event.target instanceof Node)) return;
+			if (!servicesMenu.contains(event.target)) {
+				servicesMenu.open = false;
+			}
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && servicesMenu.open) {
+				servicesMenu.open = false;
+				servicesMenu.querySelector('summary')?.focus();
+			}
+		});
+	}
+
+	if (header instanceof HTMLElement && header.dataset.homeHeader === 'true') {
+		const servicesSection = document.querySelector('.services-section');
+		if (servicesSection) {
+			const observer = new IntersectionObserver(
+				([entry]) => header.classList.toggle('is-compact', entry.isIntersecting),
+				{ rootMargin: '0px 0px -72% 0px', threshold: 0 },
+			);
+			observer.observe(servicesSection);
+		}
+	}
+</script>

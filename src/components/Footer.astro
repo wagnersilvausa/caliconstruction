@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { primaryNavigation, siteConfig } from '../data/site';
+import { services } from '../data/services';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+	<div class="container-wide site-footer__grid">
+		<div class="site-footer__brand">
+			<a href="/" aria-label="Cali Construction & Remodeling home page">
+				<img
+					class="site-footer__brand-image"
+					src="/images/brand/cali-logo-footer-410.webp"
+					srcset="/images/brand/cali-logo-footer-410.webp 410w, /images/brand/cali-logo-footer-820.webp 820w"
+					sizes="(max-width: 760px) 240px, 270px"
+					width="820"
+					height="220"
+					alt="Cali Construction & Remodeling"
+					loading="lazy"
+					decoding="async"
+				/>
+			</a>
+			<p>Quality construction and remodeling with honest service, skilled craftsmanship, and a commitment to your home.</p>
+		</div>
+
+		<div class="site-footer__column">
+			<h2>Quick Links</h2>
+			{primaryNavigation.map((item) => <a href={item.href}>{item.label}</a>)}
+			<a href="/how-we-work/">How We Work</a>
+		</div>
+
+		<div class="site-footer__column site-footer__services">
+			<h2>Services</h2>
+			{services.map((service) => <a href={`/services/${service.slug}/`}>{service.name}</a>)}
+		</div>
+
+		<div class="site-footer__column site-footer__contact">
+			<h2>Contact</h2>
+			<a href={`mailto:${siteConfig.contact.email}`}><Icon name="mail" size="1.3rem" />{siteConfig.contact.email}</a>
+			{siteConfig.contact.phones.map((contact) => (
+				<div class="site-footer__phone">
+					<a href={`tel:${contact.href}`}><Icon name="phone" size="1.3rem" />{contact.number}</a>
+					<span>{contact.name} &middot; <a href={`sms:${contact.href}`}>Text</a></span>
+				</div>
+			))}
+			<p><Icon name="map-pin" size="1.3rem" /><span><strong>Service Areas</strong>{siteConfig.contact.serviceArea}</span></p>
+		</div>
+	</div>
+
+	<div class="container-wide site-footer__bottom">
+		<p>&copy; {year} Cali Construction &amp; Remodeling. All Rights Reserved.</p>
+	</div>
+</footer>

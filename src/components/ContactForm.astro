@@ -1,0 +1,193 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../data/services';
+import { siteConfig } from '../data/site';
+
+const recipientEmail = siteConfig.contact.formRecipientEmail;
+const formEndpoint = `https://formsubmit.co/ajax/${recipientEmail}`;
+const fallbackFormUrl = new URL('/contact/#estimate', siteConfig.url).toString();
+const fallbackSuccessUrl = new URL('/contact/?estimate=sent', siteConfig.url).toString();
+---
+
+<form class="estimate-form" id="estimate" action={formEndpoint} method="POST" data-contact-form>
+	<input type="hidden" name="_subject" value="New estimate request from Cali Construction & Remodeling website" />
+	<input type="hidden" name="_template" value="table" />
+	<input type="hidden" name="_captcha" value="false" />
+	<input type="hidden" name="_url" value={fallbackFormUrl} data-current-form-url />
+	<input type="hidden" name="_next" value={fallbackSuccessUrl} data-success-url />
+	<input class="form-honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+	<div class="estimate-form__overlay" aria-hidden="true" data-form-overlay>
+		<div class="estimate-form__overlay-card">
+			<Icon name="circle-check" size="3rem" strokeWidth={1.8} />
+			<strong data-overlay-title>Message sent</strong>
+			<span data-overlay-message>We will contact you soon.</span>
+		</div>
+	</div>
+
+	<div class="form-field">
+		<label for="estimate-name">Name</label>
+		<input id="estimate-name" name="name" type="text" autocomplete="name" required />
+	</div>
+	<div class="form-field">
+		<label for="estimate-phone">Phone</label>
+		<input
+			id="estimate-phone"
+			name="phone"
+			type="tel"
+			inputmode="tel"
+			autocomplete="tel"
+			placeholder="(555) 123-4567"
+			maxlength="14"
+			pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}"
+			title="Use a 10-digit US phone number, like (555) 123-4567"
+			data-phone-input
+			required
+		/>
+	</div>
+	<div class="form-field">
+		<label for="estimate-email">Email</label>
+		<input id="estimate-email" name="email" type="email" autocomplete="email" required />
+	</div>
+	<div class="form-field">
+		<label for="estimate-service">Project Type</label>
+		<select id="estimate-service" name="service" required>
+			<option value="">Select a Service</option>
+			{services.map((service) => <option value={service.name}>{service.name}</option>)}
+			<option value="Other Project">Other Project</option>
+		</select>
+	</div>
+	<div class="form-field form-field--full">
+		<label for="estimate-message">Tell Us About Your Project</label>
+		<textarea id="estimate-message" name="message" rows="5" required></textarea>
+	</div>
+	<button class="button button--primary form-field--full" type="submit">
+		<Icon name="send" size="1.2rem" />
+		<span data-submit-label>Send Estimate Request</span>
+	</button>
+	<p class="estimate-form__note form-field--full">
+		Your request will be emailed directly to Cali Construction & Remodeling. You can also call or text the team using the contact numbers on this page.
+	</p>
+	<p class="estimate-form__status form-field--full" role="status" aria-live="polite" data-form-status></p>
+</form>
+
+<script>
+	const params = new URLSearchParams(window.location.search);
+	if (params.get('estimate') === 'sent') {
+		document.querySelectorAll('[data-form-status]').forEach((status) => {
+			status.setAttribute('data-state', 'success');
+			status.textContent = 'Your message was sent successfully. We will contact you soon.';
+		});
+	}
+
+	document.querySelectorAll('[data-contact-form]').forEach((form) => {
+		if (!(form instanceof HTMLFormElement)) return;
+
+		const formUrlInput = form.querySelector('[data-current-form-url]');
+		const successUrlInput = form.querySelector('[data-success-url]');
+		const status = form.querySelector('[data-form-status]');
+		const button = form.querySelector('button[type="submit"]');
+		const label = form.querySelector('[data-submit-label]');
+		const phoneInput = form.querySelector('[data-phone-input]');
+		const overlay = form.querySelector('[data-form-overlay]');
+		const overlayTitle = form.querySelector('[data-overlay-title]');
+		const overlayMessage = form.querySelector('[data-overlay-message]');
+		let successTimer: number | undefined;
+
+		if (formUrlInput instanceof HTMLInputElement) {
+			formUrlInput.value = new URL('/contact/#estimate', window.location.origin).toString();
+		}
+		if (successUrlInput instanceof HTMLInputElement) {
+			successUrlInput.value = new URL('/contact/?estimate=sent', window.location.origin).toString();
+		}
+
+		const setStatus = (state: string, message: string) => {
+			if (!(status instanceof HTMLElement)) return;
+			status.setAttribute('data-state', state);
+			status.textContent = message;
+		};
+
+		const setOverlay = (state: 'sending' | 'success' | 'error' | 'idle', title = '', message = '') => {
+			if (!(overlay instanceof HTMLElement)) return;
+			if (successTimer) window.clearTimeout(successTimer);
+
+			if (state === 'idle') {
+				form.classList.remove('is-overlay-visible', 'is-sent', 'is-loading', 'has-error');
+				overlay.setAttribute('aria-hidden', 'true');
+				return;
+			}
+
+			form.classList.add('is-overlay-visible');
+			form.classList.toggle('is-loading', state === 'sending');
+			form.classList.toggle('is-sent', state === 'success');
+			form.classList.toggle('has-error', state === 'error');
+			overlay.setAttribute('aria-hidden', 'false');
+
+			if (overlayTitle instanceof HTMLElement) overlayTitle.textContent = title;
+			if (overlayMessage instanceof HTMLElement) overlayMessage.textContent = message;
+		};
+
+		const formatUsPhone = (value: string) => {
+			const rawDigits = value.replace(/\D/g, '');
+			const normalizedDigits = rawDigits.length === 11 && rawDigits.startsWith('1') ? rawDigits.slice(1) : rawDigits;
+			const digits = normalizedDigits.slice(0, 10);
+			if (digits.length <= 3) return digits;
+			if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+			return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+		};
+
+		if (phoneInput instanceof HTMLInputElement) {
+			phoneInput.addEventListener('input', () => {
+				phoneInput.value = formatUsPhone(phoneInput.value);
+			});
+		}
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+
+			if (!form.checkValidity()) {
+				form.reportValidity();
+				return;
+			}
+
+			form.classList.remove('has-error');
+			if (button instanceof HTMLButtonElement) button.disabled = true;
+			if (label instanceof HTMLElement) label.textContent = 'Sending';
+			setStatus('loading', 'Sending your request...');
+			setOverlay('sending', 'Sending request', 'One moment while we send your estimate request.');
+
+			try {
+				const response = await fetch(form.action, {
+					method: form.method,
+					body: new FormData(form),
+					headers: {
+						Accept: 'application/json',
+					},
+				});
+
+				if (!response.ok) {
+					throw new Error('Unable to send the request.');
+				}
+
+				form.reset();
+				setStatus('success', 'Your message was sent successfully. We will contact you soon.');
+				if (label instanceof HTMLElement) label.textContent = 'Message Sent';
+				setOverlay('success', 'Message sent', 'We will contact you soon.');
+				successTimer = window.setTimeout(() => {
+					setOverlay('idle');
+					setStatus('success', 'Your message was sent successfully. We will contact you soon.');
+					if (label instanceof HTMLElement) label.textContent = 'Send Estimate Request';
+				}, 3200);
+			} catch (error) {
+				setStatus('error', 'We could not send your request right now. Please call or text us, or try again in a moment.');
+				setOverlay('error', 'Could not send', 'Please call or text us, or try again in a moment.');
+				if (label instanceof HTMLElement) label.textContent = 'Send Estimate Request';
+				successTimer = window.setTimeout(() => {
+					setOverlay('idle');
+				}, 3600);
+			} finally {
+				form.classList.remove('is-loading');
+				if (button instanceof HTMLButtonElement) button.disabled = false;
+			}
+		});
+	});
+</script>

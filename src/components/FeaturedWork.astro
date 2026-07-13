@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import ProjectLightbox from './ProjectLightbox.astro';
+import ResponsivePicture from './ResponsivePicture.astro';
+import { featuredProjects } from '../data/projects';
+
+const homeFeaturedProjects = featuredProjects.slice(0, 5);
+---
+
+<section class="featured-work section" aria-labelledby="featured-work-title">
+	<div class="container-wide">
+		<div class="featured-work__heading">
+			<div>
+				<span class="eyebrow">Recent Projects</span>
+				<h2 id="featured-work-title">Featured Work</h2>
+				<span class="title-rule" aria-hidden="true"></span>
+			</div>
+			<a class="text-link featured-work__all" href="/projects/">View All Projects <Icon name="arrow-right" size="1.05rem" /></a>
+		</div>
+
+		<div class="featured-work__grid">
+			{homeFeaturedProjects.map((project) => (
+				<article class="featured-work-card">
+					<button
+						class="featured-work-card__media project-card__media-button"
+						type="button"
+						data-project-lightbox-trigger
+						data-image-base={project.imageBasePath}
+						data-image-width={project.imageFallbackWidth}
+						data-title={project.title}
+						data-location={`${project.location} - ${project.service}`}
+						aria-label={`View ${project.title} photo`}
+					>
+						<ResponsivePicture
+							basePath={project.imageBasePath}
+							alt={project.imageAlt}
+							widths={project.imageWidths}
+							fallbackWidth={project.imageFallbackWidth}
+							width={820}
+							height={820}
+							sizes="(max-width: 760px) 92vw, (max-width: 1180px) 44vw, 18vw"
+							style={`object-position: ${project.imagePosition}`}
+							loading="lazy"
+							decoding="async"
+						/>
+					</button>
+					<div class="featured-work-card__content">
+						<h3>{project.title}</h3>
+						<p>{project.location}</p>
+					</div>
+				</article>
+			))}
+		</div>
+	</div>
+	<ProjectLightbox />
+</section>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+
+const title = 'Page Not Found | Cali Construction & Remodeling';
+const description = 'The page you requested could not be found.';
+---
+
+<BaseLayout {title} {description} canonicalPath="/404/" noindex>
+	<section class="not-found section">
+		<div class="container-narrow">
+			<Icon name="building" size="4rem" strokeWidth={1.5} />
+			<p class="eyebrow">Error 404</p>
+			<h1>This page could not be found</h1>
+			<p>The address may have changed, or the link may be incomplete.</p>
+			<div class="hero-actions">
+				<a class="button button--primary" href="/">Back to Home</a>
+				<a class="button button--secondary" href="/services/">View Services</a>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

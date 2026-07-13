@@ -1,0 +1,48 @@
+---
+interface Props {
+	basePath: string;
+	alt: string;
+	widths: number[];
+	fallbackWidth: number;
+	width: number;
+	height: number;
+	sizes: string;
+	class?: string;
+	style?: string;
+	loading?: 'eager' | 'lazy';
+	decoding?: 'async' | 'sync' | 'auto';
+	fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const {
+	basePath,
+	alt,
+	widths,
+	fallbackWidth,
+	width,
+	height,
+	sizes,
+	class: className = '',
+	style,
+	loading = 'lazy',
+	decoding = 'async',
+	fetchpriority,
+} = Astro.props;
+
+const orderedWidths = [...new Set(widths)].sort((a, b) => a - b);
+const srcSet = orderedWidths.map((item) => `${basePath}-${item}.webp ${item}w`).join(', ');
+---
+
+<img
+	src={`${basePath}-${fallbackWidth}.webp`}
+	srcset={srcSet}
+	{sizes}
+	{alt}
+	{width}
+	{height}
+	class={className || undefined}
+	{style}
+	{loading}
+	{decoding}
+	{fetchpriority}
+/>

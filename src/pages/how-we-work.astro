@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactSection from '../components/ContactSection.astro';
+import Icon from '../components/Icon.astro';
+import ProcessSection from '../components/ProcessSection.astro';
+import ResponsivePicture from '../components/ResponsivePicture.astro';
+
+const title = 'How We Work | Cali Construction & Remodeling';
+const description =
+	'See how Cali Construction & Remodeling takes residential projects from the first conversation through planning, construction, communication, and completion.';
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'WebPage',
+	name: 'How we work',
+	description,
+	url: new URL('/how-we-work/', Astro.site).toString(),
+	inLanguage: 'en-US',
+};
+const principles = [
+	{ icon: 'ruler' as const, title: 'Useful project details', text: 'Measurements, references, and site conditions help us understand the work.' },
+	{ icon: 'file-pencil' as const, title: 'Decisions before construction', text: 'Choices that affect dimensions or sequencing are addressed early.' },
+	{ icon: 'message' as const, title: 'Straightforward communication', text: 'Questions and changes are discussed before they affect the next stage.' },
+];
+---
+
+<BaseLayout {title} {description} canonicalPath="/how-we-work/" {schema}>
+	<Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'How We Work' }]} />
+	<section class="page-hero page-hero--split">
+		<div class="container-wide page-hero__grid">
+			<div class="page-hero__content">
+				<span class="eyebrow">Our process</span>
+				<h1>A clearer project from start to finish</h1>
+				<p>Each stage prepares the next, helping reduce surprises and keeping important decisions visible.</p>
+				<a class="button button--primary" href="/contact/#estimate">Start a Conversation</a>
+			</div>
+			<ResponsivePicture
+				class="page-hero__image"
+				basePath="/images/optimized/hero-cali-real-team"
+				alt="Cali Construction and Remodeling team standing together at a residential construction site"
+				widths={[640, 820, 1122]}
+				fallbackWidth={820}
+				width={1122}
+				height={783}
+				sizes="(max-width: 980px) 92vw, 44vw"
+				loading="eager"
+				fetchpriority="high"
+			/>
+		</div>
+	</section>
+
+	<ProcessSection title="How Your Project Moves Forward" intro="The sequence may vary by service, but alignment always comes before construction." />
+
+	<section class="process-principles section section--soft" aria-labelledby="principles-title">
+		<div class="container-wide">
+			<div class="section-heading section-heading--left">
+				<h2 id="principles-title">What helps the process run smoothly</h2>
+				<span class="title-rule" aria-hidden="true"></span>
+			</div>
+			<div class="process-principles__grid">
+				{principles.map((item) => (
+					<article>
+						<Icon name={item.icon} size="2.8rem" strokeWidth={1.6} />
+						<h3>{item.title}</h3>
+						<p>{item.text}</p>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<section class="expectations-section section" aria-labelledby="expectations-title">
+		<div class="container-narrow">
+			<h2 id="expectations-title">What to bring to the first conversation</h2>
+			<span class="title-rule" aria-hidden="true"></span>
+			<div class="check-list">
+				<p><Icon name="check" size="1.2rem" />Current photos of the space and any areas that need attention.</p>
+				<p><Icon name="check" size="1.2rem" />Available measurements, even if they are still approximate.</p>
+				<p><Icon name="check" size="1.2rem" />References for the result you want and your household priorities.</p>
+				<p><Icon name="check" size="1.2rem" />Access, scheduling, or occupancy limitations during the work.</p>
+			</div>
+		</div>
+	</section>
+
+	<ContactSection />
+</BaseLayout>

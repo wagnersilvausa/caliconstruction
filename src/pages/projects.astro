@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactSection from '../components/ContactSection.astro';
+import ProjectLightbox from '../components/ProjectLightbox.astro';
+import ResponsivePicture from '../components/ResponsivePicture.astro';
+import { featuredProjects } from '../data/projects';
+
+const title = 'Remodeling Projects | Cali Construction & Remodeling';
+const description =
+	'See Cali Construction & Remodeling service photos for kitchens, bathrooms, exterior work, decks, and home repairs across the company service areas.';
+---
+
+<BaseLayout {title} {description} canonicalPath="/projects/">
+	<Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Projects' }]} />
+	<section class="page-hero page-hero--compact projects-page-hero">
+		<div class="container-wide page-hero__content">
+			<span class="eyebrow">Projects</span>
+			<h1>Featured Work</h1>
+			<p>Recent residential remodeling and construction work across the company service areas.</p>
+		</div>
+	</section>
+
+	<section class="projects-section section" aria-labelledby="projects-title">
+		<div class="container-wide">
+			<h2 class="visually-hidden" id="projects-title">Featured residential remodeling and construction photos</h2>
+			<div class="projects-grid">
+				{featuredProjects.map((project) => {
+					const gallery = [
+						{
+							label: project.mainPhotoLabel || 'Finished',
+							title: project.title,
+							imageBasePath: project.imageBasePath,
+							imageFallbackWidth: project.imageFallbackWidth,
+							imageAlt: project.imageAlt,
+						},
+						...(project.galleryPhotos || []),
+					];
+
+					return (
+						<article class="project-card">
+							<button
+								class="project-card__media project-card__media-button"
+								type="button"
+								data-project-lightbox-trigger
+								data-gallery={JSON.stringify(gallery)}
+								data-gallery-index="0"
+								data-title={project.title}
+								data-location={`${project.location} - ${project.service}`}
+								aria-label={`Open ${project.title} gallery`}
+							>
+								<ResponsivePicture
+									basePath={project.imageBasePath}
+									alt={project.imageAlt}
+									widths={project.imageWidths}
+									fallbackWidth={project.imageFallbackWidth}
+									width={1200}
+									height={900}
+									sizes="(max-width: 760px) 92vw, (max-width: 1180px) 44vw, 30vw"
+									style={`object-position: ${project.imagePosition}`}
+									loading="lazy"
+									decoding="async"
+								/>
+							</button>
+							<div class="project-card__content">
+								<h3>{project.title}</h3>
+								<p>{project.location} - {project.service}</p>
+								<button
+									class="project-card__gallery-link"
+									type="button"
+									data-project-lightbox-trigger
+									data-gallery={JSON.stringify(gallery)}
+									data-gallery-index="0"
+									data-title={project.title}
+									data-location={`${project.location} - ${project.service}`}
+									aria-label={`Open ${project.title} gallery`}
+								>
+									View gallery
+									<span>{gallery.length} {gallery.length === 1 ? 'photo' : 'photos'}</span>
+								</button>
+							</div>
+						</article>
+					);
+				})}
+			</div>
+		</div>
+		<ProjectLightbox />
+	</section>
+
+	<ContactSection />
+</BaseLayout>

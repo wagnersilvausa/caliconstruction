@@ -1,0 +1,53 @@
+---
+interface Props {
+	basePath: string;
+	alt: string;
+	widths: number[];
+	fallbackWidth: number;
+	width: number;
+	height: number;
+	sizes: string;
+	class?: string;
+	style?: string;
+	loading?: 'eager' | 'lazy';
+	decoding?: 'async' | 'sync' | 'auto';
+	fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const {
+	basePath,
+	alt,
+	widths,
+	fallbackWidth,
+	width,
+	height,
+	sizes,
+	class: className = '',
+	style,
+	loading = 'lazy',
+	decoding = 'async',
+	fetchpriority,
+} = Astro.props;
+
+const orderedWidths = [...new Set(widths)].sort((a, b) => a - b);
+const srcSet = (format: 'avif' | 'webp' | 'jpeg') => orderedWidths.map((item) => `${basePath}-${item}.${format} ${item}w`).join(', ');
+const fallbackSrc = `${basePath}-${fallbackWidth}.jpeg`;
+---
+
+<picture>
+	<source srcset={srcSet('avif')} sizes={sizes} type="image/avif" />
+	<source srcset={srcSet('webp')} sizes={sizes} type="image/webp" />
+	<img
+		src={fallbackSrc}
+		srcset={srcSet('jpeg')}
+		sizes={sizes}
+		alt={alt}
+		width={width}
+		height={height}
+		class={className || undefined}
+		style={style}
+		loading={loading}
+		decoding={decoding}
+		fetchpriority={fetchpriority}
+	/>
+</picture>

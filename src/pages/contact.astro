@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactSection from '../components/ContactSection.astro';
+import Icon from '../components/Icon.astro';
+
+const title = 'Free Remodeling Estimate | Cali Construction & Remodeling';
+const description =
+	'Tell Cali Construction & Remodeling about your home improvement project and send a request for a free estimate.';
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'ContactPage',
+	name: 'Contact and free estimate',
+	description,
+	url: new URL('/contact/', Astro.site).toString(),
+	inLanguage: 'en-US',
+};
+---
+
+<BaseLayout {title} {description} canonicalPath="/contact/" {schema}>
+	<Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} />
+	<section class="page-hero page-hero--compact contact-page-hero">
+		<div class="container-narrow page-hero__content">
+			<span class="eyebrow">Free estimate</span>
+			<h1>Tell us what you want to transform</h1>
+			<p>Include the space, the problem, your priorities, and any references that can help us understand the project.</p>
+			<div class="contact-page-hero__tips">
+				<span><Icon name="photo" size="1.2rem" />Current photos</span>
+				<span><Icon name="ruler" size="1.2rem" />Available measurements</span>
+				<span><Icon name="bulb" size="1.2rem" />Desired result</span>
+			</div>
+		</div>
+	</section>
+	<ContactSection />
+</BaseLayout>

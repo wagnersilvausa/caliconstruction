@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ContactSection from '../../components/ContactSection.astro';
+import Icon from '../../components/Icon.astro';
+import ResponsivePicture from '../../components/ResponsivePicture.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import { services } from '../../data/services';
+
+const title = 'Construction & Remodeling Services | Cali Construction & Remodeling';
+const description =
+	'Explore Cali Construction & Remodeling services for homes in the Bay Area, Georgia, Florida, and Greater Boston: kitchens, bathrooms, additions, flooring, painting, outdoor spaces, and repairs.';
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	name: 'Construction and remodeling services',
+	description,
+	url: new URL('/services/', Astro.site).toString(),
+	inLanguage: 'en-US',
+	mainEntity: {
+		'@type': 'ItemList',
+		itemListElement: services.map((service, index) => ({
+			'@type': 'ListItem',
+			position: index + 1,
+			name: service.name,
+			url: new URL(`/services/${service.slug}/`, Astro.site).toString(),
+		})),
+	},
+};
+---
+
+<BaseLayout {title} {description} canonicalPath="/services/" {schema}>
+	<Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services' }]} />
+	<section class="page-hero page-hero--split">
+		<div class="container-wide page-hero__grid">
+			<div class="page-hero__content">
+				<span class="eyebrow">Services</span>
+				<h1>Remodeling services for every space</h1>
+				<p>Explore each service to understand the scope, project stages, and details that should be considered before work begins.</p>
+				<a class="button button--primary" href="/contact/#estimate">Get a Free Estimate</a>
+			</div>
+			<ResponsivePicture
+				class="page-hero__image"
+				basePath="/images/optimized/hero-deck-remodel"
+				alt="Finished backyard deck with wide steps, white railing, and sliding patio doors"
+				widths={[820, 1200, 1448]}
+				fallbackWidth={1200}
+				width={1448}
+				height={1086}
+				sizes="(max-width: 980px) 92vw, 44vw"
+				loading="eager"
+				fetchpriority="high"
+			/>
+		</div>
+	</section>
+
+	<section class="section services-index" aria-labelledby="all-services-title">
+		<div class="container-wide">
+			<div class="section-heading section-heading--left">
+				<h2 id="all-services-title">Find the right service for your home</h2>
+				<span class="title-rule" aria-hidden="true"></span>
+				<p>Each page explains what should be evaluated and planned for that type of construction or remodeling project.</p>
+			</div>
+			<div class="services-grid services-grid--all">
+				{services.map((service, index) => <ServiceCard {service} wide={index === services.length - 1} />)}
+			</div>
+		</div>
+	</section>
+
+	<section class="service-guidance section section--soft">
+		<div class="container-wide service-guidance__grid">
+			<div>
+				<Icon name="info" size="3rem" strokeWidth={1.6} />
+				<h2>Not sure where to begin?</h2>
+				<p>Describe the space, the problem, and the result you want. An initial conversation can help identify which service fits your project.</p>
+			</div>
+			<a class="button button--secondary" href="/how-we-work/">See How We Work</a>
+		</div>
+	</section>
+
+	<ContactSection />
+</BaseLayout>

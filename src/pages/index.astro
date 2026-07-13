@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactSection from '../components/ContactSection.astro';
+import FeaturedWork from '../components/FeaturedWork.astro';
+import Icon from '../components/Icon.astro';
+import ProcessSection from '../components/ProcessSection.astro';
+import ResponsivePicture from '../components/ResponsivePicture.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import { featuredServices } from '../data/services';
+
+const title = 'Cali Construction & Remodeling | Home Remodels in Bay Area, GA, FL & Boston';
+const description =
+	'Full-service home remodeling for homeowners in the Bay Area, Georgia, Florida, and Greater Boston, including kitchens, bathrooms, additions, flooring, painting, outdoor spaces, and repairs.';
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'WebPage',
+	name: title,
+	description,
+	url: new URL('/', Astro.site).toString(),
+	inLanguage: 'en-US',
+};
+
+const values = [
+	{ icon: 'shield-check' as const, title: 'Veteran discipline', text: 'Alexandre Borges brings U.S. Army veteran standards to the team.' },
+	{ icon: 'message' as const, title: 'Clear communication', text: 'Decisions and next steps stay visible.' },
+	{ icon: 'calendar-check' as const, title: 'Realistic planning', text: 'Every project begins with an organized scope.' },
+	{ icon: 'home-check' as const, title: 'Respect for your home', text: 'Protection, cleanliness, and care throughout the work.' },
+];
+
+const homeownerPromises = [
+	{
+		icon: 'clipboard-check' as const,
+		title: 'Clear scope before work begins',
+		text: 'You know what is included, what decisions are needed, and what the next step looks like before construction starts.',
+		label: 'Planning',
+	},
+	{
+		icon: 'shield-check' as const,
+		title: 'Respect for your home',
+		text: 'Protection, organization, and clean working habits help the project feel considered from setup through cleanup.',
+		label: 'During construction',
+	},
+	{
+		icon: 'circle-check' as const,
+		title: 'A careful final walkthrough',
+		text: 'The finished work is reviewed with you so details, care notes, and appropriate next steps are clear at handoff.',
+		label: 'Final review',
+	},
+];
+---
+
+<BaseLayout {title} {description} canonicalPath="/" {schema}>
+	<section class="home-hero">
+		<div class="home-hero__media">
+			<ResponsivePicture
+				class="home-hero__image"
+				basePath="/images/optimized/hero-deck-remodel"
+				alt="Finished backyard deck with wide steps, white railing, and sliding patio doors"
+				widths={[820, 1200, 1448]}
+				fallbackWidth={1200}
+				width={1448}
+				height={1086}
+				sizes="(max-width: 760px) 100vw, 72vw"
+				loading="eager"
+				fetchpriority="high"
+				decoding="async"
+			/>
+		</div>
+		<div class="home-hero__wash" aria-hidden="true"></div>
+		<div class="container-wide home-hero__inner">
+			<div class="home-hero__content">
+				<p class="home-hero__eyebrow">Cali Construction & Remodeling</p>
+				<h1><span>Full-Service Home Remodels in</span><span>Bay Area, Georgia, Florida & Boston</span></h1>
+				<p>From the first conversation to the final walkthrough, every project is planned with care, built with skilled craftsmanship, and finished with the clean, respectful detail your home deserves.</p>
+				<div class="hero-actions">
+					<a class="button button--primary" href="/contact/#estimate">Get a Free Estimate</a>
+					<a class="button button--secondary" href="/projects/">See Our Work</a>
+				</div>
+
+				<div class="hero-trust" aria-label="Cali Construction & Remodeling commitments">
+					<div><Icon name="shield-check" size="2.4rem" strokeWidth={1.7} /><p><strong>Clear scope</strong><span>Before work begins</span></p></div>
+					<div><Icon name="users" size="2.4rem" strokeWidth={1.7} /><p><strong>Hands-on service</strong><span>From start to finish</span></p></div>
+					<div><Icon name="map-pin" size="2.4rem" strokeWidth={1.7} /><p><strong>Multi-region service</strong><span>Ask about your location</span></p></div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="services-section section" aria-labelledby="services-title">
+		<div class="container-wide">
+			<div class="section-heading section-heading--center">
+				<span class="eyebrow">Services</span>
+				<h2 id="services-title">What We Do</h2>
+				<p>From focused updates to full-scale remodels, every project receives careful planning and attention to detail.</p>
+			</div>
+			<div class="services-grid">
+				{featuredServices.map((service) => <ServiceCard {service} />)}
+			</div>
+		</div>
+	</section>
+
+	<FeaturedWork />
+
+	<section class="about-section section" aria-labelledby="about-title">
+		<div class="container-wide about-section__grid">
+			<div class="about-section__content">
+				<h2 id="about-title">A Small Team.<br />Big Commitment.</h2>
+				<span class="title-rule" aria-hidden="true"></span>
+				<p>Cali Construction & Remodeling believes great work starts with trust, communication, and discipline. With Alexandre Borges' background as a U.S. Army veteran and construction engineering professional, our team brings steady leadership, quality craftsmanship, and an organized experience from planning through the finishing details.</p>
+				<div class="values-grid">
+					{values.map((value) => (
+						<div class="value-item">
+							<Icon name={value.icon} size="2.6rem" strokeWidth={1.6} />
+							<p><strong>{value.title}</strong><span>{value.text}</span></p>
+						</div>
+					))}
+				</div>
+			</div>
+			<div class="about-section__photo">
+				<ResponsivePicture
+					class="about-section__image"
+					basePath="/images/optimized/hero-cali-real-team"
+					alt="Three experienced Cali Construction and Remodeling professionals posing together at a residential construction site"
+					widths={[640, 820, 1122]}
+					fallbackWidth={820}
+					width={1122}
+					height={783}
+					sizes="(max-width: 980px) 92vw, 48vw"
+					loading="lazy"
+				/>
+			</div>
+		</div>
+	</section>
+
+	<ProcessSection />
+
+	<section class="testimonials-section section" aria-labelledby="testimonials-title">
+		<div class="container-wide">
+			<div class="testimonials-section__heading">
+				<div>
+					<span class="eyebrow">What Homeowners Can Expect</span>
+					<h2 id="testimonials-title">Confidence from first conversation to final walkthrough</h2>
+				</div>
+			</div>
+			<div class="homeowner-promises-grid">
+				{homeownerPromises.map((promise) => { const testimonial = { name: promise.label, location: 'Cali Construction & Remodeling', service: 'Commitment' }; return (
+					<article class="homeowner-promise-card">
+						<div class="homeowner-promise-card__icon"><Icon name={promise.icon} size="1.65rem" strokeWidth={1.7} /></div>
+						<h3>{promise.title}</h3>
+						<p>{promise.text}</p>
+						<footer><strong>{testimonial.name}</strong><span>{testimonial.location} - {testimonial.service}</span></footer>
+					</article>
+				); })}
+			</div>
+		</div>
+	</section>
+
+	<ContactSection />
+</BaseLayout>

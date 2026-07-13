@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import type { ServiceStep } from '../data/services';
+import type { IconName } from '../data/site';
+
+interface Props {
+	title?: string;
+	intro?: string;
+	steps?: ServiceStep[];
+	compact?: boolean;
+}
+
+const defaultSteps: ServiceStep[] = [
+	{ title: 'Consult & Plan', description: 'We listen, understand your vision, and provide a clear plan and estimate.' },
+	{ title: 'Design & Approve', description: 'We finalize the design, materials, and details before construction.' },
+	{ title: 'Build & Communicate', description: 'We get to work and keep you informed every step of the way.' },
+	{ title: 'Final Walkthrough', description: 'We review the project together to make sure you are satisfied.' },
+];
+
+const processIcons: IconName[] = ['clipboard-check', 'file-pencil', 'helmet', 'home-check'];
+const {
+	title = 'How We Work',
+	intro = 'We make the construction and remodeling process simple, transparent, and built around you.',
+	steps = defaultSteps,
+	compact = false,
+} = Astro.props;
+---
+
+<section class:list={['process-section section', { 'process-section--compact': compact }]}> 
+	<div class="container-wide">
+		<div class="section-heading section-heading--left">
+			<span class="eyebrow">Our Process</span>
+			<h2>{title}</h2>
+			<span class="title-rule" aria-hidden="true"></span>
+			<p>{intro}</p>
+		</div>
+
+		<div class="process-grid">
+			<div class="process-grid__line" aria-hidden="true"></div>
+			{steps.map((step, index) => (
+				<article class="process-card">
+					<span class="process-card__number" aria-hidden="true">{index + 1}</span>
+					<div class="process-card__icon"><Icon name={processIcons[index] || 'check'} size="3.4rem" strokeWidth={1.6} /></div>
+					<h3>{step.title}</h3>
+					<p>{step.description}</p>
+				</article>
+			))}
+		</div>
+
+		<div class="process-promise">
+			<Icon name="shield-check" size="2.8rem" strokeWidth={1.7} />
+			<p><strong>Quality craftsmanship. Clear communication. On-time delivery.</strong><span>That is the Cali Construction &amp; Remodeling promise.</span></p>
+		</div>
+	</div>
+</section>

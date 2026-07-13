@@ -1,0 +1,42 @@
+---
+import ContactForm from './ContactForm.astro';
+import Icon from './Icon.astro';
+import { siteConfig } from '../data/site';
+
+const contactItems = [
+	{ icon: 'mail' as const, title: siteConfig.contact.email, text: 'Estimate requests go directly to this inbox.', href: `mailto:${siteConfig.contact.email}` },
+	...siteConfig.contact.phones.map((contact) => ({
+		icon: 'phone' as const,
+		title: contact.number,
+		text: `Call or text ${contact.name}.`,
+		href: `tel:${contact.href}`,
+	})),
+	{ icon: 'map-pin' as const, title: 'Service Areas', text: siteConfig.contact.serviceArea, href: null },
+];
+---
+
+<section class="contact-section section" aria-labelledby="contact-title">
+	<div class="contact-section__grid">
+		<div class="contact-section__intro">
+			<span class="eyebrow">Let's Build Something Great</span>
+			<h2 id="contact-title">Ready to Get Started?</h2>
+			<p>Get a free estimate for your next project. We bring your vision to life with quality craftsmanship and clear communication every step of the way.</p>
+
+			<div class="contact-list">
+				{contactItems.map((item) => (
+					<div class="contact-item">
+						<span><Icon name={item.icon} size="1.55rem" strokeWidth={1.7} /></span>
+						<p>
+							{item.href ? <a href={item.href}><strong>{item.title}</strong></a> : <strong>{item.title}</strong>}
+							<small>{item.text}</small>
+						</p>
+					</div>
+				))}
+			</div>
+		</div>
+
+		<div class="contact-section__form">
+			<ContactForm />
+		</div>
+	</div>
+</section>

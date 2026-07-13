@@ -1,0 +1,142 @@
+<dialog class="project-lightbox" data-project-lightbox aria-label="Project photo preview">
+	<button class="project-lightbox__close" type="button" data-lightbox-close aria-label="Close project photo">&times;</button>
+	<div class="project-lightbox__frame">
+		<button class="project-lightbox__nav project-lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous project photo">&lsaquo;</button>
+		<picture>
+			<source data-lightbox-avif type="image/avif" />
+			<source data-lightbox-webp type="image/webp" />
+			<img data-lightbox-image src="/favicon.svg" alt="Project photo preview" width="1200" height="900" loading="lazy" decoding="async" />
+		</picture>
+		<button class="project-lightbox__nav project-lightbox__nav--next" type="button" data-lightbox-next aria-label="Next project photo">&rsaquo;</button>
+	</div>
+	<div class="project-lightbox__caption">
+		<strong data-lightbox-title></strong>
+		<span data-lightbox-location></span>
+	</div>
+	<div class="project-lightbox__thumbs" data-lightbox-thumbs aria-label="Project gallery thumbnails"></div>
+</dialog>
+
+<script>
+	const lightbox = document.querySelector('[data-project-lightbox]');
+	const image = lightbox?.querySelector('[data-lightbox-image]');
+	const avif = lightbox?.querySelector('[data-lightbox-avif]');
+	const webp = lightbox?.querySelector('[data-lightbox-webp]');
+	const title = lightbox?.querySelector('[data-lightbox-title]');
+	const location = lightbox?.querySelector('[data-lightbox-location]');
+	const closeButton = lightbox?.querySelector('[data-lightbox-close]');
+	const previousButton = lightbox?.querySelector('[data-lightbox-prev]');
+	const nextButton = lightbox?.querySelector('[data-lightbox-next]');
+	const thumbs = lightbox?.querySelector('[data-lightbox-thumbs]');
+
+	interface GalleryPhoto {
+		label?: string;
+		title?: string;
+		imageBasePath: string;
+		imageFallbackWidth?: number;
+		imageAlt?: string;
+	}
+
+	let gallery: GalleryPhoto[] = [];
+	let activeIndex = 0;
+
+	const getPhotoSrc = (photo: GalleryPhoto, format: 'avif' | 'webp' | 'jpeg') => `${photo.imageBasePath}-${photo.imageFallbackWidth || 1200}.${format}`;
+
+	const setActivePhoto = (index: number) => {
+		if (!gallery.length) return;
+
+		activeIndex = (index + gallery.length) % gallery.length;
+		const photo = gallery[activeIndex];
+
+		if (avif instanceof HTMLSourceElement) avif.srcset = getPhotoSrc(photo, 'avif');
+		if (webp instanceof HTMLSourceElement) webp.srcset = getPhotoSrc(photo, 'webp');
+		if (image instanceof HTMLImageElement) {
+			image.src = getPhotoSrc(photo, 'jpeg');
+			image.alt = photo.imageAlt || photo.title || 'Project photo';
+		}
+		if (title instanceof HTMLElement) title.textContent = photo.title || 'Project photo';
+		if (location instanceof HTMLElement) location.textContent = photo.label || '';
+
+		if (previousButton instanceof HTMLButtonElement) previousButton.hidden = gallery.length < 2;
+		if (nextButton instanceof HTMLButtonElement) nextButton.hidden = gallery.length < 2;
+
+		if (thumbs instanceof HTMLElement) {
+			thumbs.querySelectorAll('button').forEach((button, buttonIndex) => {
+				button.setAttribute('aria-current', buttonIndex === activeIndex ? 'true' : 'false');
+			});
+		}
+	};
+
+	const renderThumbs = () => {
+		if (!(thumbs instanceof HTMLElement)) return;
+
+		thumbs.innerHTML = '';
+		thumbs.hidden = gallery.length < 1;
+
+		gallery.forEach((photo, index) => {
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'project-lightbox__thumb';
+			button.setAttribute('aria-label', `View ${photo.label || `photo ${index + 1}`}`);
+			button.addEventListener('click', () => setActivePhoto(index));
+
+			const thumb = document.createElement('img');
+			thumb.src = getPhotoSrc(photo, 'jpeg');
+			thumb.alt = '';
+			thumb.loading = 'lazy';
+			thumb.decoding = 'async';
+
+			button.append(thumb);
+			thumbs.append(button);
+		});
+	};
+
+	const closeLightbox = () => {
+		if (lightbox instanceof HTMLDialogElement) {
+			lightbox.close();
+		}
+	};
+
+	document.querySelectorAll('[data-project-lightbox-trigger]').forEach((trigger) => {
+		trigger.addEventListener('click', () => {
+			if (!(lightbox instanceof HTMLDialogElement) || !(trigger instanceof HTMLElement)) return;
+
+			try {
+				gallery = trigger.dataset.gallery ? JSON.parse(trigger.dataset.gallery) : [];
+			} catch {
+				gallery = [];
+			}
+
+			const basePath = trigger.dataset.imageBase;
+			if (!gallery.length && basePath) {
+				gallery = [{
+					label: trigger.dataset.location || '',
+					title: trigger.dataset.title || 'Project photo',
+					imageBasePath: basePath,
+					imageFallbackWidth: Number(trigger.dataset.imageWidth || 1200),
+					imageAlt: trigger.dataset.title || 'Project photo',
+				}];
+			}
+
+			if (!gallery.length) return;
+
+			renderThumbs();
+			setActivePhoto(Number(trigger.dataset.galleryIndex || 0));
+			lightbox.showModal();
+		});
+	});
+
+	closeButton?.addEventListener('click', closeLightbox);
+	previousButton?.addEventListener('click', () => setActivePhoto(activeIndex - 1));
+	nextButton?.addEventListener('click', () => setActivePhoto(activeIndex + 1));
+
+	if (lightbox instanceof HTMLDialogElement) {
+		lightbox.addEventListener('click', (event) => {
+			if (event.target === lightbox) closeLightbox();
+		});
+
+		lightbox.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowLeft') setActivePhoto(activeIndex - 1);
+			if (event.key === 'ArrowRight') setActivePhoto(activeIndex + 1);
+		});
+	}
+</script>
