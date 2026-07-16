@@ -22,6 +22,11 @@ export const siteConfig = {
 		serviceArea: import.meta.env.PUBLIC_SERVICE_AREA || 'Bay Area, Georgia, Florida, and Greater Boston',
 		serviceAreas: ['Bay Area', 'Georgia', 'Florida', 'Greater Boston'],
 	},
+	social: [
+		{ label: 'Instagram', href: 'https://www.instagram.com/calipaint_construction?igsh=NTc4MTIwNjQ2YQ==', icon: 'brand-instagram' },
+		{ label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61591872841831&mibextid=wwXIfr', icon: 'brand-facebook' },
+		{ label: 'Yelp', href: '', icon: 'star' },
+	],
 } as const;
 
 export const primaryNavigation = [
@@ -76,4 +81,6 @@ export type IconName =
 	| 'info'
 	| 'circle-check'
 	| 'settings'
-	| 'home-plus';
+	| 'home-plus'
+	| 'brand-instagram'
+	| 'brand-facebook';

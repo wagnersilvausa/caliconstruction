@@ -23,6 +23,19 @@ const year = new Date().getFullYear();
 				/>
 			</a>
 			<p>Quality construction and remodeling with honest service, skilled craftsmanship, and a commitment to your home.</p>
+			<div class="site-footer__social" aria-label="Social profiles">
+				{siteConfig.social.map((item) => (
+					item.href ? (
+						<a class="site-footer__social-link" href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.label} profile`}>
+							<Icon name={item.icon} size="1.15rem" />
+						</a>
+					) : (
+						<span class="site-footer__social-link site-footer__social-link--pending" aria-label={`${item.label} profile`}>
+							<Icon name={item.icon} size="1.15rem" />
+						</span>
+					)
+				))}
+			</div>
 		</div>
 
 		<div class="site-footer__column">

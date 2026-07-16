@@ -567,7 +567,7 @@ p {
 	text-transform: uppercase;
 }
 
-.home-hero__content > p {
+.home-hero__top > p {
 	max-width: 36rem;
 	margin-bottom: 1.9rem;
 	font-size: clamp(1.02rem, 1.32vw, 1.18rem);
@@ -1386,6 +1386,41 @@ p {
 	max-width: 23rem;
 	margin: 1.5rem 0 0;
 	color: #bdcbd4;
+}
+
+.site-footer__social {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	margin-top: 1.35rem;
+}
+
+.site-footer__social-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.35rem;
+	aspect-ratio: 1;
+	border: 1px solid rgb(255 255 255 / 0.18);
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.06);
+	color: #f2f6f8;
+	transition:
+		color 180ms ease,
+		border-color 180ms ease,
+		background 180ms ease,
+		transform 180ms ease;
+}
+
+.site-footer__social-link:hover {
+	border-color: rgb(245 197 24 / 0.75);
+	background: rgb(245 197 24 / 0.12);
+	color: var(--yellow-500);
+	transform: translateY(-1px);
+}
+
+.site-footer__social-link--pending {
+	opacity: 0.72;
 }
 
 .site-footer h2 {
@@ -2408,19 +2443,31 @@ p {
 	}
 
 	.home-hero {
-		display: flex;
-		min-height: auto;
-		flex-direction: column;
+		display: block;
+		min-height: calc(100svh - var(--header-height));
+		overflow: hidden;
+		padding-block: 0;
 	}
 
 	.home-hero__inner {
-		order: 1;
-		min-height: auto;
+		position: relative;
+		z-index: 2;
+		display: flex;
+		min-height: calc(100svh - var(--header-height));
+		align-items: flex-start;
 	}
 
 	.home-hero__content {
 		width: 100%;
+		display: block;
 		padding-block: 3.8rem;
+	}
+
+	.home-hero__top,
+	.hero-trust {
+		width: auto;
+		margin-inline: 0;
+		padding-inline: 0;
 	}
 
 	.home-hero h1 {
@@ -2428,25 +2475,32 @@ p {
 	}
 
 	.home-hero__media {
-		position: relative;
-		inset: auto;
-		order: 2;
-		height: 420px;
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
 	}
 
 	.home-hero__media picture {
 		inset: 0;
 		width: 100%;
+		height: 100%;
 		-webkit-mask-image: none;
 		mask-image: none;
 	}
 
 	.home-hero__image {
-		object-position: center center;
+		border-radius: 0;
+		object-position: 64% center;
 	}
 
 	.home-hero__wash {
-		display: none;
+		display: block;
+		background: linear-gradient(180deg, rgb(253 254 254 / 0.96) 0%, rgb(253 254 254 / 0.9) 48%, rgb(253 254 254 / 0.72) 100%);
 	}
 
 	.hero-actions {
@@ -2458,7 +2512,8 @@ p {
 	}
 
 	.hero-trust {
-		margin-top: 3rem;
+		margin-top: 2.6rem;
+		padding-bottom: 0;
 	}
 
 	.services-grid,
